@@ -9,4 +9,5 @@ public class AppDbContext : DbContext
     }
     
     public DbSet<Article>  Articles => Set<Article>();
+    public DbSet<Comment> Comments => Set<Comment>();// Добавили таблицу комментариев
 }

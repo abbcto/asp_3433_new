@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using WebApplication3.Data;
 using WebApplication3.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace WebApplication3.Controllers;
 
@@ -61,12 +62,13 @@ public class HomeController : Controller
     }
 
     public IActionResult Article(int id) {
-        var article = _db.Articles.FirstOrDefault(a => a.Id == id);
-        if (article == null)
-        {
-            return NotFound();
-        }
-        return View(article);
+        // Теперь: .Include подтягивает комментарии из БД вместе со статьей
+        var article = _db.Articles
+            .Include(a => a.Comments) 
+            .FirstOrDefault(a => a.Id == id);
+                     
+        if (article == null) return NotFound();
+        return View((object)article);
     }
 
     public IActionResult Create() {
@@ -124,6 +126,29 @@ public class HomeController : Controller
         _db.Articles.Add(article);
         _db.SaveChanges(); // Выполнить сохранение
         return RedirectToAction(nameof(Articles));
+    }
+    
+// Новый метод для приема POST-запроса с комментарием
+    [HttpPost]
+    public IActionResult AddComment(int articleId, string author, string text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || string.IsNullOrWhiteSpace(author))
+        {
+            return RedirectToAction("Article", new { id = articleId });
+        }
+
+        var comment = new Comment
+        {
+            ArticleId = articleId,
+            Author = author,
+            Text = text,
+            CreatedAt = DateTime.Now
+        };
+
+        _db.Comments.Add(comment);
+        _db.SaveChanges();
+
+        return RedirectToAction("Article", new { id = articleId });
     }
 
     public IActionResult Error()

@@ -12,4 +12,6 @@ public class Article
     [StringLength(50, MinimumLength = 3,  ErrorMessage = "Author must be between 3 and 50 characters")]
     public string Author { get; set; } = "";
     public DateTime CratedAt { get; set; }
+    
+    public ICollection<Comment> Comments { get; set; } = new List<Comment>();
 }
